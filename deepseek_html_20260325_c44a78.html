@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>英语量词小达人 | 可数 vs 不可数名词大挑战</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none; /* 避免拖动文字，对儿童更友好，不影响复制 */
+        }
+
+        body {
+            background: linear-gradient(145deg, #f9e8b4 0%, #f4cda6 100%);
+            font-family: 'Comic Neue', 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI Emoji', 'Poppins', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        /* 主卡片 */
+        .game-container {
+            max-width: 750px;
+            width: 100%;
+            background: #fffef7;
+            border-radius: 72px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2), 0 8px 12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: all 0.2s ease;
+            border: 3px solid #ffb347;
+        }
+
+        /* 头部区域 */
+        .game-header {
+            background: #ff9f4a;
+            padding: 20px 30px;
+            text-align: center;
+            color: white;
+            text-shadow: 2px 2px 0 #c25d00;
+            border-bottom: 4px solid #ffd966;
+        }
+
+        .game-header h1 {
+            margin: 0;
+            font-size: 2rem;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .game-header h1 span {
+            font-size: 2rem;
+        }
+
+        .sub {
+            font-size: 1rem;
+            background: #f0a45a;
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 40px;
+            margin-top: 8px;
+            font-weight: bold;
+        }
+
+        /* 得分与进度条 */
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            background: #ffe3b5;
+            padding: 12px 25px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #a4511c;
+            border-bottom: 2px solid #ffcf8a;
+        }
+
+        .score-box, .question-counter {
+            background: white;
+            padding: 6px 18px;
+            border-radius: 40px;
+            box-shadow: inset 0 1px 2px #0001, 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .score-box span, .question-counter span {
+            color: #e67e22;
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-left: 6px;
+        }
+
+        /* 题目卡片区域 */
+        .quiz-area {
+            padding: 30px 28px 20px;
+        }
+
+        .question-text {
+            background: #fef3e0;
+            padding: 25px 20px;
+            border-radius: 60px;
+            font-size: 1.8rem;
+            text-align: center;
+            font-weight: bold;
+            color: #3e2a1f;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.03), 0 6px 12px rgba(0,0,0,0.05);
+            margin-bottom: 35px;
+            border: 2px dashed #ffb465;
+            word-break: break-word;
+        }
+
+        /* 选项区域 */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .option {
+            background: #f9f2e2;
+            border-radius: 100px;
+            border: 2px solid #ffd6a5;
+            transition: all 0.2s;
+        }
+
+        .option:hover {
+            background: #ffe3c2;
+            transform: scale(0.99);
+        }
+
+        /* 自定义单选按钮样式 */
+        .option input {
+            display: none;
+        }
+
+        .option label {
+            display: block;
+            padding: 16px 24px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 100px;
+            color: #5a3a22;
+            transition: 0.1s linear;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .option input:checked + label {
+            background: #ffb347;
+            color: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border: 2px solid #f2851c;
+        }
+
+        /* 禁用状态 (答过之后) */
+        .options-list.disabled .option {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .options-list.disabled .option input:checked + label {
+            background: #ff9f4a;
+        }
+
+        /* 反馈消息 */
+        .feedback {
+            background: #e7f0e3;
+            border-radius: 40px;
+            padding: 15px 20px;
+            margin: 20px 0 20px;
+            font-size: 1rem;
+            border-left: 12px solid #6fbf4c;
+            color: #2c5a1e;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .feedback-emoji {
+            font-size: 1.8rem;
+        }
+
+        /* 按钮区 */
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            border: none;
+            background: #ffbc6e;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 1.2rem;
+            padding: 12px 24px;
+            border-radius: 48px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #4a2a10;
+            box-shadow: 0 4px 0 #b4621a;
+            flex: 1;
+            text-align: center;
+        }
+
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #b4621a;
+        }
+
+        .btn-primary {
+            background: #ff9f2e;
+            color: white;
+            box-shadow: 0 4px 0 #c55f00;
+        }
+
+        .btn-restart {
+            background: #f0bc7a;
+            color: #5e3a1c;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            transform: none;
+            cursor: not-allowed;
+        }
+
+        /* 结果面板 */
+        .result-panel {
+            text-align: center;
+            background: #ffedd5;
+            margin: 20px 20px 30px;
+            border-radius: 60px;
+            padding: 20px;
+        }
+
+        .result-panel h3 {
+            font-size: 2rem;
+            margin: 0;
+            color: #e67e22;
+        }
+
+        .congrats {
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+
+        footer {
+            background: #fff0da;
+            text-align: center;
+            padding: 12px;
+            font-size: 0.7rem;
+            color: #b97f48;
+        }
+
+        @media (max-width: 550px) {
+            .quiz-area {
+                padding: 20px 16px;
+            }
+            .question-text {
+                font-size: 1.3rem;
+                padding: 18px;
+            }
+            .option label {
+                font-size: 1.1rem;
+                padding: 12px 16px;
+            }
+            .btn {
+                font-size: 1rem;
+                padding: 10px 16px;
+            }
+            .stats-bar {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container" id="gameApp">
+    <div class="game-header">
+        <h1>
+            <span>📚</span> 量词小英雄 <span>✨</span>
+        </h1>
+        <div class="sub">可数名词 vs 不可数名词 · 选择正确的量词</div>
+    </div>
+    <div class="stats-bar">
+        <div class="score-box">🏆 得分 <span id="scoreDisplay">0</span></div>
+        <div class="question-counter">📋 第 <span id="currentIdxDisplay">1</span> / <span id="totalQDisplay">0</span></div>
+    </div>
+    <div class="quiz-area" id="quizArea">
+        <!-- 动态内容 -->
+    </div>
+    <footer>
+        ⭐ 选答案后自动锁定，点击「下一题」继续。全部完成后可重新挑战！
+    </footer>
+</div>
+
+<script>
+    // ---------- 题目库（专为四年级设计，复习可数/不可数量词搭配）----------
+    const QUESTIONS = [
+        {   // 1
+            text: "How ____ apples do you have? 🍎",
+            options: ["many", "much", "a lot of", "some"],
+            correct: 0,  // many
+            explanation: "✅ apple 是【可数名词】，询问数量用 many。固定搭配 How many + 可数名词复数。"
+        },
+        {   // 2
+            text: "She has ____ friends. She is happy. 😊",
+            options: ["a few", "few", "a little", "little"],
+            correct: 0,  // a few
+            explanation: "✅ friends 是【可数名词】复数，a few 表示‘有几个’，是肯定的意思，符合 happy 的语境。"
+        },
+        {   // 3
+            text: "There is ____ milk in the fridge. We can make coffee. 🥛☕",
+            options: ["a few", "few", "a little", "many"],
+            correct: 2,  // a little
+            explanation: "✅ milk 是【不可数名词】，a little 表示‘有一点’，肯定含义，正好可以用来做咖啡。"
+        },
+        {   // 4
+            text: "I don't have ____ time to play today. ⏰",
+            options: ["many", "much", "a few", "several"],
+            correct: 1,  // much
+            explanation: "✅ time 是【不可数名词】，否定句中常用 much。many 只能修饰可数名词。"
+        },
+        {   // 5
+            text: "Can you give me ____ water? I'm thirsty. 💧",
+            options: ["some", "much", "many", "a few"],
+            correct: 0,  // some
+            explanation: "✅ water 是【不可数名词】，在希望得到肯定回答的疑问句中用 some，表示‘一些’。"
+        },
+        {   // 6
+            text: "He has ____ money. He is very poor. 😔💸",
+            options: ["little", "few", "a little", "many"],
+            correct: 0,  // little
+            explanation: "✅ money 是【不可数名词】，little 表示‘几乎没有’，否定含义，符合 poor 的情景。"
+        },
+        {   // 7
+            text: "There are ____ eggs in the basket. 🥚🧺",
+            options: ["a few", "a little", "much", "few"],
+            correct: 0,  // a few
+            explanation: "✅ eggs 是【可数名词】复数，a few 表示‘有几个’。注意 a little 只能修饰不可数名词哦。"
+        },
+        {   // 8
+            text: "We need ____ information before we decide. 📄🧠",
+            options: ["some", "a few", "many", "several"],
+            correct: 0,  // some
+            explanation: "✅ information 是【不可数名词】，some 可以修饰不可数名词，表示‘一些信息’。"
+        }
+    ];
+
+    // 游戏状态变量
+    let currentIndex = 0;            // 当前第几题 (0-基)
+    let totalScore = 0;              // 总分
+    let answered = new Array(QUESTIONS.length).fill(false);   // 记录每题是否已经作答过 (锁定)
+    let selectedChoice = new Array(QUESTIONS.length).fill(null); // 记录每题选择的选项索引 (用于展示，非必要但方便)
+    let gameFinished = false;         // 是否已完成所有题目
+    
+    // DOM 元素
+    const quizArea = document.getElementById('quizArea');
+    const scoreDisplaySpan = document.getElementById('scoreDisplay');
+    const currentIdxSpan = document.getElementById('currentIdxDisplay');
+    const totalQSpan = document.getElementById('totalQDisplay');
+    
+    // 辅助函数：更新头部得分和题号显示
+    function updateStatsUI() {
+        scoreDisplaySpan.innerText = totalScore;
+        currentIdxSpan.innerText = currentIndex + 1;
+        totalQSpan.innerText = QUESTIONS.length;
+    }
+    
+    // 保存当前得分（根据 answered 数组重新计算总分）
+    function recalcScore() {
+        let newScore = 0;
+        for (let i = 0; i < QUESTIONS.length; i++) {
+            if (answered[i] === true && selectedChoice[i] !== null) {
+                const isCorrect = (selectedChoice[i] === QUESTIONS[i].correct);
+                if (isCorrect) newScore++;
+            }
+        }
+        totalScore = newScore;
+        scoreDisplaySpan.innerText = totalScore;
+    }
+    
+    // 当用户选择某个选项时触发 (仅当此题尚未锁定 && 游戏未结束时)
+    function onOptionSelect(questionIdx, optionIdx) {
+        if (gameFinished) return;
+        // 如果此题已经回答过，不能再改
+        if (answered[questionIdx]) return;
+        
+        const question = QUESTIONS[questionIdx];
+        const isCorrect = (optionIdx === question.correct);
+        
+        // 记录选择 & 标记已回答
+        selectedChoice[questionIdx] = optionIdx;
+        answered[questionIdx] = true;
+        
+        // 根据是否正确增加分数
+        if (isCorrect) {
+            totalScore++;
+        }
+        // 更新得分显示
+        scoreDisplaySpan.innerText = totalScore;
+        
+        // 重新渲染当前题目（显示禁用选项 & 反馈面板）
+        renderCurrentQuestion();
+        
+        // 额外: 如果全部题目都已经回答完毕，自动完成游戏（但点击下一题还是会触发完成检测，这里先不自动弹，等待用户下一题或者完成）
+        const allFinished = answered.every(val => val === true);
+        if (allFinished && !gameFinished) {
+            finishGame();
+        }
+    }
+    
+    // 结束游戏，展示完整结果面板并禁用下一题
+    function finishGame() {
+        gameFinished = true;
+        renderCurrentQuestion();  // 重新渲染，显示结果祝贺面板，下一题按钮禁用或隐藏
+        // 禁用所有选项交互在渲染时已经根据 gameFinished 处理
+    }
+    
+    // 重新开始游戏
+    function restartGame() {
+        // 重置所有状态
+        currentIndex = 0;
+        totalScore = 0;
+        answered.fill(false);
+        selectedChoice.fill(null);
+        gameFinished = false;
+        
+        // 重新渲染第一题
+        updateStatsUI();
+        renderCurrentQuestion();
+    }
+    
+    // 下一题
+    function nextQuestion() {
+        if (gameFinished) {
+            // 如果游戏已结束，点击无效果或者提醒
+            return;
+        }
+        // 如果当前题目还没有作答，不允许进入下一题
+        if (!answered[currentIndex]) {
+            // 给出友好提示（临时反馈显示在原有反馈位置）
+            const feedbackDiv = document.querySelector('.feedback');
+            if (feedbackDiv) {
+                feedbackDiv.innerHTML = `<div class="feedback-emoji">⚠️</div><div>请先选择答案再继续下一题哟～</div>`;
+                setTimeout(() => {
+                    if (!gameFinished && document.querySelector('.feedback')) renderCurrentQuestion(); // 恢复原来的反馈
+                }, 1200);
+            } else {
+                alert("请先回答本题～");
+            }
+            return;
+        }
+        
+        // 判断是否是最后一题
+        if (currentIndex + 1 < QUESTIONS.length) {
+            // 移到下一题
+            currentIndex++;
+            renderCurrentQuestion();
+        } else {
+            // 已经是最后一题并且点击下一题，代表完成所有题目
+            if (!gameFinished) {
+                finishGame();
+                renderCurrentQuestion(); // 重新渲染，显示完成界面
+            }
+        }
+        updateStatsUI();
+    }
+    
+    // 渲染当前题目（包含选项、反馈、按钮状态）
+    function renderCurrentQuestion() {
+        if (!quizArea) return;
+        
+        // 如果游戏已经完成 -> 展示完成界面 + 全部题目总结卡片
+        if (gameFinished) {
+            const totalQuestions = QUESTIONS.length;
+            const correctCount = totalScore;
+            let message = "";
+            let emoji = "🎉";
+            if (correctCount === totalQuestions) {
+                message = "太厉害了！量词小天才！ 🌟🌟🌟";
+                emoji = "🏅🏆✨";
+            } else if (correctCount >= totalQuestions - 2) {
+                message = "非常棒！再巩固一下会更完美！ 💪";
+                emoji = "📖👍";
+            } else {
+                message = "再复习一遍可数和不可数的规则吧！加油！ 📚✨";
+                emoji = "🧸🔁";
+            }
+            
+            quizArea.innerHTML = `
+                <div class="result-panel">
+                    <h3>🎈 挑战完成 🎈</h3>
+                    <div class="congrats">你答对了 ${correctCount} / ${totalQuestions} 题</div>
+                    <div style="font-size:1.2rem; margin: 12px 0;">${emoji} ${message}</div>
+                    <button class="btn btn-restart" id="restartFromFinishBtn" style="background:#ffa559; margin-top:10px;">🔄 重新挑战</button>
+                </div>
+                <div style="background:#fff2df; border-radius: 40px; padding: 15px; margin-top: 10px;">
+                    <p style="font-weight:bold; margin:0 0 8px;">📌 小贴士：</p>
+                    <p>✔ 可数名词：可以用 many / a few / few / several / a number of</p>
+                    <p>✔ 不可数名词：用 much / a little / little / a great deal of</p>
+                    <p>✔ some / any / a lot of / lots of 两者都可以用！</p>
+                </div>
+            `;
+            const restartBtn = document.getElementById('restartFromFinishBtn');
+            if (restartBtn) restartBtn.addEventListener('click', () => restartGame());
+            return;
+        }
+        
+        // 正常题目渲染模式
+        const question = QUESTIONS[currentIndex];
+        const isAnswered = answered[currentIndex];
+        const selectedOpt = selectedChoice[currentIndex];
+        const isCorrectSelected = (isAnswered && selectedOpt !== null && selectedOpt === question.correct);
+        
+        // 构造选项html
+        let optionsHtml = `<div class="options-list ${isAnswered ? 'disabled' : ''}" id="optionsList">`;
+        question.options.forEach((opt, idx) => {
+            const checkedAttr = (isAnswered && selectedOpt === idx) ? 'checked' : '';
+            optionsHtml += `
+                <div class="option">
+                    <input type="radio" name="questionOption" id="opt_${idx}" value="${idx}" ${checkedAttr} ${isAnswered ? 'disabled' : ''}>
+                    <label for="opt_${idx}">${opt}</label>
+                </div>
+            `;
+        });
+        optionsHtml += `</div>`;
+        
+        // 反馈信息区域 (如果已作答显示解释，否则显示提示)
+        let feedbackHtml = '';
+        if (isAnswered) {
+            const isAnsCorrect = (selectedOpt === question.correct);
+            const correctAnswerText = question.options[question.correct];
+            const userAnswerText = selectedOpt !== null ? question.options[selectedOpt] : '?';
+            const emojiIcon = isAnsCorrect ? '🎉✔️' : '🤔❌';
+            feedbackHtml = `
+                <div class="feedback">
+                    <div class="feedback-emoji">${emojiIcon}</div>
+                    <div><strong>${isAnsCorrect ? '回答正确！' : '噢噢不对～'}</strong><br>
+                    你选择了 “${userAnswerText}”。 ${question.explanation}<br>
+                    💡 正确答案是 “${correctAnswerText}”。</div>
+                </div>
+            `;
+        } else {
+            feedbackHtml = `
+                <div class="feedback" style="background:#fff1e0; border-left-color:#ffb347;">
+                    <div class="feedback-emoji">🐣💡</div>
+                    <div>点击选择一个量词！注意看名词是可数还是不可数～</div>
+                </div>
+            `;
+        }
+        
+        // 下一题按钮文字 (最后一题显示完成)
+        const nextBtnText = (currentIndex + 1 === QUESTIONS.length) ? "🏁 完成挑战" : "➡️ 下一题";
+        const disableNext = (!isAnswered && !gameFinished) ? true : false;
+        
+        // 重新按钮区域
+        const restartButtonHtml = `<button class="btn btn-restart" id="restartMidBtn">🔄 重新开始</button>`;
+        
+        // 主内容
+        quizArea.innerHTML = `
+            <div class="question-text">
+                ${question.text}
+            </div>
+            ${optionsHtml}
+            ${feedbackHtml}
+            <div class="action-buttons">
+                ${restartButtonHtml}
+                <button class="btn btn-primary" id="nextBtn" ${disableNext ? 'disabled' : ''}>${nextBtnText}</button>
+            </div>
+        `;
+        
+        // 绑定选项事件 (如果没有被禁用)
+        if (!isAnswered && !gameFinished) {
+            const radioInputs = document.querySelectorAll('input[name="questionOption"]');
+            radioInputs.forEach((radio, idx) => {
+                radio.addEventListener('change', (e) => {
+                    if (e.target.checked) {
+                        onOptionSelect(currentIndex, parseInt(e.target.value));
+                    }
+                });
+            });
+        }
+        
+        // 绑定重新开始按钮
+        const restartBtn = document.getElementById('restartMidBtn');
+        if (restartBtn) {
+            restartBtn.addEventListener('click', () => restartGame());
+        }
+        
+        // 绑定下一题按钮
+        const nextBtn = document.getElementById('nextBtn');
+        if (nextBtn) {
+            nextBtn.addEventListener('click', () => nextQuestion());
+        }
+        
+        // 额外：如果全部已经答完但游戏还未标记结束（例如最后一题答完还没有进入finish），触发finish
+        const allFinishedFlag = answered.every(v => v === true);
+        if (allFinishedFlag && !gameFinished && currentIndex === QUESTIONS.length-1) {
+            // 确保最后一题作答后，若点击下一题会触发finish；但如果用户已经答完最后一题，下一按钮启用，点击会调用nextQuestion-> finishGame。
+            // 但为了在最后一题回答后自动显示完成？这里交给用户点击完成按钮，体验更自然。
+        }
+    }
+    
+    // 初始化/绑定全局
+    function initGame() {
+        updateStatsUI();
+        renderCurrentQuestion();
+    }
+    
+    initGame();
+</script>
+</body>
+</html>
